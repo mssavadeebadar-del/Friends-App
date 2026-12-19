@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friends Connect — Audio Friends, Events & Celebrity Calls</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Friends Connect</span>
+    </div>
+    <div id="user-bar" class="user-bar hidden">
+      <span id="user-badge" class="badge"></span>
+      <span id="premium-badge" class="badge badge-gold hidden">Premium</span>
+      <span id="user-name"></span>
+      <button id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- AUTH VIEW -->
+    <section id="auth-view" class="auth-card">
+      <h1>Welcome to Friends Connect</h1>
+      <p class="muted">Sign in with Mobile OTP. Choose your account type to explore the platform.</p>
+
+      <div class="form-grid">
+        <label>
+          <span>Mobile Number</span>
+          <input id="phone-input" type="tel" value="+919876543210" placeholder="+919876543210" />
+        </label>
+        <label>
+          <span>Display Name (for new users)</span>
+          <input id="name-input" type="text" placeholder="Your name" />
+        </label>
+        <label>
+          <span>Account Type</span>
+          <select id="role-select">
+            <option value="normal">Normal User</option>
+            <option value="organization">Organization / Company</option>
+            <option value="celebrity">Celebrity User</option>
+            <option value="support">Customer Support Agent</option>
+            <option value="super_admin">Super Admin</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row gap-sm">
+        <button id="send-otp-btn" class="btn btn-primary">Send OTP</button>
+        <span id="dev-otp-banner" class="otp-banner hidden"></span>
+      </div>
+
+      <div id="otp-step" class="otp-step hidden">
+        <label>
+          <span>Enter 6-digit OTP</span>
+          <input id="otp-input" type="text" maxlength="6" placeholder="123456" />
+        </label>
+        <button id="verify-otp-btn" class="btn btn-primary">Verify &amp; Continue</button>
+      </div>
+
+      <div class="divider"><span>Or quick-fill a demo account</span></div>
+      <div id="demo-accounts" class="demo-grid"></div>
+    </section>
+
+    <!-- APP SHELL -->
+    <section id="app-view" class="hidden">
+      <nav id="nav-tabs" class="tabs"></nav>
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB: RANDOM FRIEND AUDIO CONNECT -->
+      <section id="tab-random" class="tab-panel hidden">
+        <div class="card hero-card">
+          <div class="row-between">
+            <div>
+              <h2>Random Friend Audio Connect</h2>
+              <p class="muted">Match with another online user for a spontaneous voice conversation.</p>
+            </div>
+            <span class="badge badge-audio">Audio Only · No Video</span>
+          </div>
+
+          <div id="random-state" class="call-stage">
+            <p id="random-status-text" class="stage-title">Ready to connect</p>
+            <p id="random-sub-text" class="muted">Click the button below to join the online audio queue.</p>
+            <div class="row gap-sm center">
+              <button id="random-join-btn" class="btn btn-primary btn-lg">Connect Random Friend (Audio)</button>
+              <button id="random-leave-btn" class="btn btn-ghost hidden">Cancel Waiting</button>
+              <button id="random-end-btn" class="btn btn-danger hidden">End Audio Call</button>
+              <button id="random-report-btn" class="btn btn-ghost hidden">Report &amp; Block</button>
+            </div>
+          </div>
+          <p class="matrix-note">Calling rule enforced by backend: <code>canPublishVideo = false</code> for all normal-user random calls.</p>
+        </div>
+      </section>
+
+      <!-- TAB: EVENTS -->
+      <section id="tab-events" class="tab-panel hidden">
+        <div class="row-between mb-md">
+          <div>
+            <h2>Events Near You</h2>
+            <p class="muted">Sorted by distance from your selected location.</p>
+          </div>
+          <div class="row gap-sm">
+            <select id="location-select">
+              <option value="9.9312,76.2673">Kochi (9.93°N, 76.27°E)</option>
+              <option value="11.2588,75.7804">Kozhikode (11.26°N, 75.78°E)</option>
+              <option value="12.9716,77.5946">Bengaluru (12.97°N, 77.59°E)</option>
+            </select>
+            <button id="geo-btn" class="btn btn-ghost btn-sm">Use My GPS</button>
+          </div>
+        </div>
+        <div id="events-grid" class="grid"></div>
+        <div id="bookings-box" class="card mt-md">
+          <h3>My Booked Tickets</h3>
+          <div id="my-bookings" class="list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CELEBRITIES -->
+      <section id="tab-celebrities" class="tab-panel hidden">
+        <div class="row-between mb-md">
+          <div>
+            <h2>Celebrities</h2>
+            <p class="muted">Browse photos &amp; videos. Premium members can book Audio or Video calls via serial queue.</p>
+          </div>
+          <div class="row gap-sm">
+            <span class="badge badge-video">Audio + Video Call</span>
+            <button id="upgrade-premium-btn" class="btn btn-gold btn-sm">Upgrade to Premium (₹299/mo)</button>
+          </div>
+        </div>
+        <div id="celebrities-grid" class="grid"></div>
+        <div class="card mt-md">
+          <h3>My Call Serials / Queue</h3>
+          <div id="my-serials" class="list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: ORG PORTAL -->
+      <section id="tab-org" class="tab-panel hidden">
+        <div class="card mb-md">
+          <h2>Post a New Event</h2>
+          <form id="create-event-form" class="form-grid">
+            <label><span>Title</span><input name="title" required placeholder="Thrissur Music Fest" /></label>
+            <label><span>Category</span><input name="category" value="Music" /></label>
+            <label><span>Venue</span><input name="venue" required placeholder="Town Hall" /></label>
+            <label><span>City</span><input name="city" required placeholder="Thrissur" /></label>
+            <label><span>Ticket Price (₹)</span><input name="priceInr" type="number" min="0" value="399" /></label>
+            <label><span>Total Tickets</span><input name="totalTickets" type="number" min="1" value="150" /></label>
+            <label class="full"><span>Description</span><textarea name="description" rows="2" placeholder="Event details..."></textarea></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Publish Event</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Posted Events</h3>
+          <div id="org-events-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CELEBRITY PORTAL -->
+      <section id="tab-celeb-portal" class="tab-panel hidden">
+        <div class="card mb-md">
+          <h2>Add Photo or Video to Your Profile</h2>
+          <form id="add-media-form" class="form-grid">
+            <label>
+              <span>Media Type</span>
+              <select name="type">
+                <option value="photo">Photo</option>
+                <option value="video">Video</option>
+              </select>
+            </label>
+            <label><span>Caption</span><input name="caption" placeholder="New update for fans!" /></label>
+            <label class="full"><span>Media URL</span><input name="url" required placeholder="https://..." /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Add Media</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Incoming Fan Call Serials (Audio &amp; Video)</h3>
+          <div id="celeb-serials-list" class="list"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CUSTOMER SUPPORT -->
+      <section id="tab-support" class="tab-panel hidden">
+        <div class="row-between mb-md">
+          <div>
+            <h2>Customer Support</h2>
+            <p class="muted">Reach support via Text Chat or Audio Call (available for Users, Celebrities &amp; Organizations).</p>
+          </div>
+          <span class="badge badge-audio">Text Chat + Audio Only · No Video</span>
+        </div>
+
+        <div id="new-ticket-card" class="card mb-md">
+          <h3>Open a Support Request</h3>
+          <form id="create-ticket-form" class="form-grid">
+            <label><span>Subject</span><input name="subject" required placeholder="Need help with booking or call" /></label>
+            <label>
+              <span>Channel</span>
+              <select name="channel">
+                <option value="chat">Text Chat</option>
+                <option value="audio">Audio Call</option>
+              </select>
+            </label>
+            <label class="full"><span>Message</span><textarea name="message" rows="2" placeholder="Describe your issue..."></textarea></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Submit Request</button></div>
+          </form>
+        </div>
+
+        <div id="tickets-list" class="stack"></div>
+      </section>
+
+      <!-- TAB: SUPER ADMIN -->
+      <section id="tab-admin" class="tab-panel hidden">
+        <h2 class="mb-md">Super Admin Control Center</h2>
+        <div id="admin-stats" class="stats-grid mb-md"></div>
+        <div class="card mb-md">
+          <h3>User Management (Block / Restrict / Activate / Delete)</h3>
+          <div class="table-wrap">
+            <table id="admin-users-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Moderation Reports</h3>
+          <div id="admin-reports-list" class="list"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
